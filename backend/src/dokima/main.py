@@ -1,8 +1,10 @@
 """Dokima API — FastAPI application."""
 
-from fastapi import FastAPI
+from typing import Annotated, ClassVar
+
+from fastapi import FastAPI, File, Form, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
 app = FastAPI(title="Dokima API", version="0.1.0")
@@ -17,28 +19,47 @@ app.add_middleware(
 )
 
 
-class ExamRequest(BaseModel):
-    """Payload sent by the exam form in the frontend."""
-
-    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
-
-    name: str
-    email: str
-    subject: str
-    message: str = ""
-    mcq_count: int = Field(default=10, ge=0)
-    identification_count: int = Field(default=5, ge=0)
-    tf_count: int = Field(default=5, ge=0)
-
-
 @app.get("/api/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
 
+class ExamResponse(BaseModel):
+    model_config: ClassVar[ConfigDict] = ConfigDict(
+        alias_generator=to_camel, populate_by_name=True
+    )
 
-@app.post("/api/exams")
-def create_exam(payload: ExamRequest) -> dict[str, object]:
-    return {"message": "Exam request received", "exam": payload.model_dump(by_alias=True)}
+    message: str
+    filename: str
+    content_type: str
+    size: int
+    mcq_count: int
+    identification_count: int
+    tf_count: int
+
+
+@app.post(
+    "/api/exams",
+    response_model=ExamResponse,
+    summary="Generate an Exam",
+    description="Accepts a PDF plus the question counts and echoes what the server received.",
+    response_description="The parsed multipart request",
+    tags=["exams"],
+  )
+def create_exam(
+    pdf_document: Annotated[UploadFile, File(..., alias="pdfDocument")],
+    mcq_count: Annotated[int, Form(..., alias="mcqCount", ge=0)],
+    identification_count: Annotated[int, Form(..., alias="identificationCount", ge=0)],
+    tf_count: Annotated[int, Form(..., alias="tfCount", ge=0)],
+) -> ExamResponse:
+    return ExamResponse(
+        message = "Exam request received",
+        filename = pdf_document.filename or "upload.pdf",
+        content_type = pdf_document.content_type or "application/octet_stream",
+        size = pdf_document.size or 0,
+        mcq_count = mcq_count,
+        identification_count = identification_count,
+        tf_count = tf_count,
+    )
 
 
 def main() -> None:
