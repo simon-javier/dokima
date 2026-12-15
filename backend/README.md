@@ -15,7 +15,7 @@ Interactive docs: <http://127.0.0.1:8000/docs>
 ## Endpoints
 
 - `GET /api/health` — liveness check
-- `POST /api/exams` — accepts the exam form payload (JSON) and echoes it back
+- `POST /api/exams` — accepts the exam form payload (PDF + question counts) and echoes it back
 
 ## Add a dependency
 
