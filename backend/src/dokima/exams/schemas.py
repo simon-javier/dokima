@@ -20,16 +20,26 @@ class ExamPayload(CamelModel):
     identification_count: int = Field(ge=0)
     tf_count: int = Field(ge=0)
 
-class ExamResponse(CamelModel):
-    message: str
-    filename: str
-    content_type: str
-    size: int
-    mcq_count: int
-    identification_count: int
-    tf_count: int
+class MultipleChoiceQuestion(CamelModel):
+    question: str = Field(description="Multiple choice question.")
+    choices: list[str] = Field(min_length=4, max_length=4, description="List of choices.")
+    answer: str = Field(description="Correct answer to the question.")
 
-class Recipe(BaseModel):
-    recipe_name: str = Field(description="Name of the recipe.")
-    ingredients: list[str] = Field(description="List of ingredients.")
-    prep_time_minutes: int | None = Field(description="Prep time in minutes.")
+class IdentificationQuestion(CamelModel):
+    question: str = Field(description="Identification question.")
+    answer: str = Field(description="Correct answer to the question.")
+
+class TrueFalseQuestion(CamelModel):
+    question: str = Field(description="True or False question.")
+    answer: bool = Field(description="Whether the question is true or false.")
+
+class ExamQuestions(CamelModel):
+    mcqs: list[MultipleChoiceQuestion] = Field(
+        description="The generated multiple-choice questions."
+    )
+    identification: list[IdentificationQuestion] = Field(
+        description="The generated identification questions."
+    )
+    true_false: list[TrueFalseQuestion] = Field(
+        description="The generated true/false questions."
+    )
