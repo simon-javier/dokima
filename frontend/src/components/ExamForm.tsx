@@ -72,6 +72,9 @@ export default function ExamForm() {
           `Request failed (${res.status}): ${(await res.text()).slice(0, 200)}`,
         );
       }
+
+      const blob = await res.blob();
+      window.open(URL.createObjectURL(blob), "_blank");
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : String(err));
     } finally {
