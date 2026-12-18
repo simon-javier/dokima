@@ -10,7 +10,7 @@
 
 .dropzone {
   border-width: 1px;
-  padding-bottom: 50px;
+  padding-bottom: 10px;
   color: var(--mantine-color-bright);
 }
 
@@ -19,7 +19,7 @@
 }
 
 .control {
-  position: absolute;
+  position: relative;
   width: 250px;
   left: calc(50% - 125px);
   bottom: -20px;

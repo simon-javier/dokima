@@ -21,3 +21,5 @@ build/
 
 # Vite caches
 .vite/
+
+*.pdf

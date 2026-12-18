@@ -74,7 +74,16 @@ export default function ExamForm() {
       }
 
       const blob = await res.blob();
-      window.open(URL.createObjectURL(blob), "_blank");
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const stem = values.pdfDocument?.name.replace(/\.pdf$/i, "") ?? "exam";
+
+      a.href = url;
+      a.download = `exam-${stem}.zip`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : String(err));
     } finally {

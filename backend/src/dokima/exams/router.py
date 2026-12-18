@@ -1,18 +1,24 @@
 """HTTP routes for the exams feature."""
 
 
+from pathlib import PurePath
+import re
 from typing import Annotated
 
 from fastapi import APIRouter, Form, Response
 
 from dokima.exams.prompts import generate_exam
 from dokima.exams.schemas import ExamPayload
-from dokima.rendering.exam_pdf import render_exam_pdf
+from dokima.rendering.bundle import render_exam_bundle
 
 router = APIRouter(prefix="/api", tags=["exams"])
 
+def _bundle_filename(upload_name: str | None) -> str:
+    stem = PurePath((upload_name or "exam").replace("\\", "/")).stem
+    stem = re.sub(r"[^A-Za-z0-9._-]+", "_", stem).strip("._-") or "exam"
+    return f"exam-{stem}.zip"
 
-#TODO: this is temporary. still needs answer key template and use a link or a previewer instead of directly opening a pdf in a new tab.
+
 @router.post(
     "/exams",
     response_class=Response,
@@ -23,9 +29,9 @@ router = APIRouter(prefix="/api", tags=["exams"])
 )
 def create_exam(exam_payload: Annotated[ExamPayload, Form()]):
     exam = generate_exam(exam_payload)
-    pdf_bytes = render_exam_pdf(exam)
+    filename = _bundle_filename(exam_payload.pdf_document.filename)
     return Response(
-        content=pdf_bytes,
-        media_type="application/pdf",
-        headers={"Content-Disposition": 'inline; filename="exam.pdf"'},
+        content=render_exam_bundle(exam),
+        media_type="application/zip",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )

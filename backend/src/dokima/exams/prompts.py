@@ -9,17 +9,23 @@ def generate_exam(exam_payload: ExamPayload) -> ExamQuestions:
     pdf_bytes = exam_payload.pdf_document.file.read()
     client = genai.Client()
 
+    prompt = f"""
+    Read the attached PDF and generate exactly
+    {exam_payload.mcq_count} multiple choice questions
+    {exam_payload.identification_count} identification questions
+    {exam_payload.tf_count} true or false questions
+
+    For multiple choice questions, the answer must be the exact text of one of
+    the choices, using literal characters (for example +, -, &) rather than
+    escaped sequences like \\u002b.
+    """
+
     interaction = client.interactions.create(
         model="gemini-3.5-flash-lite",
         input=[
             {
                 "type": "text",
-                "text": (
-                    "Read the attached PDF and generate exactly \n"
-                    f"{exam_payload.mcq_count} multiple choice questions \n"
-                    f"{exam_payload.identification_count} identification questions \n"
-                    f"{exam_payload.tf_count} true or false questions \n"
-                ),
+                "text": prompt
             },
             {
                 "type": "document",
